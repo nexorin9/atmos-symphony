@@ -2,9 +2,13 @@
 
 A web application that converts atmospheric pressure data into musical compositions using intelligent sonification.
 
+**Version 0.1.0** - Initial Release
+
 [![Python Version](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Open-Meteo](https://img.shields.io/badge/data-Open--Meteo-70b9b4.svg)](https://open-meteo.com/)
+[![Docker](https://img.shields.io/badge/docker-available-blue.svg)](https://hub.docker.com/)
+[![Version](https://img.shields.io/badge/version-0.1.0-blue.svg)](https://github.com/yourusername/atmos-symphony/releases)
 
 ## Overview
 
@@ -29,12 +33,27 @@ Atmos Symphony transforms weather data into music. Users can select any location
 
 ## Installation
 
+### Standard Installation
+
 ```bash
 cd atmos-symphony
 pip install -r requirements.txt
 cp .env.example .env
 # Fill in your .env file if needed
 uvicorn app:app --reload
+```
+
+**Version**: 0.1.0 (Stable)
+
+### Docker Installation
+
+```bash
+# Build and run with docker-compose
+docker-compose up -d
+
+# Or build and run manually
+docker build -t atmos-symphony .
+docker run -p 8000:8000 atmos-symphony
 ```
 
 ### Requirements
@@ -132,7 +151,10 @@ atmos-symphony/
 │   ├── style.css       # CSS styles
 │   └── script.js       # Client-side JavaScript
 ├── sample_data/        # Pre-generated sample MIDI files
-└── output/             # Generated MIDI files (runtime)
+├── output/             # Generated MIDI files (runtime)
+├── Dockerfile          # Docker configuration
+├── docker-compose.yml  # Docker Compose configuration
+└── requirements.txt    # Python dependencies
 
 ```
 
@@ -140,13 +162,38 @@ atmos-symphony/
 
 Once the server is running, visit `/docs` for interactive API documentation (e.g., http://localhost:8000/docs).
 
+## Docker
+
+When running in Docker:
+
+- Application available at http://localhost:8000
+- Volumes mounted: `output/`, `logs/`, `sample_data/`
+- Logs accessible via `docker logs atmos-symphony`
+- Restart policy: `unless-stopped` (auto-restart on failure)
+
+### Docker Compose Commands
+
+```bash
+# Start in background
+docker-compose up -d
+
+# View logs
+docker-compose logs -f
+
+# Stop
+docker-compose down
+
+# Rebuild after code changes
+docker-compose build && docker-compose up -d
+```
+
 ## Examples
 
-###Interesting Weather Patterns to Sonify
+### Interesting Weather Patterns to Sonify
 
-1. **Hurricane Pressure Drop**: Low pressure = low notes, rapid changes = fast rythm
+1. **Hurricane Pressure Drop**: Low pressure = low notes, rapid changes = fast rhythm
 2. **High Pressure System**: Stable high pressure = steady, higher pitched melody
-3. ** fronts**: Sharp pressure changes = dramatic musical shifts
+3. **Frontal passage**: Sharp pressure changes = dramatic musical shifts
 4. **Seasonal Changes**: Compare summer (high pressure) vs winter (variable pressure)
 
 ## License

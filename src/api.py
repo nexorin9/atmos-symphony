@@ -8,6 +8,7 @@ import requests
 from typing import Dict, List, Any
 
 from .logger import get_logger, track_errors
+from .cache import weather_cache, get_cached_weather, set_cached_weather
 
 
 class WeatherClient:
@@ -48,8 +49,8 @@ class WeatherClient:
             ValueError: If response data is invalid
         """
         self.logger.info(
-            "fetch_weather_start",
             module="api.WeatherClient",
+            message="fetch_weather_start",
             extra={
                 "latitude": latitude,
                 "longitude": longitude,
@@ -57,6 +58,21 @@ class WeatherClient:
                 "end_date": end_date
             }
         )
+
+        # Check cache first
+        cached_data = get_cached_weather(latitude, longitude, start_date, end_date)
+        if cached_data is not None:
+            self.logger.info(
+                module="api.WeatherClient",
+                message="cache_hit",
+                extra={
+                    "latitude": latitude,
+                    "longitude": longitude,
+                    "start_date": start_date,
+                    "end_date": end_date
+                }
+            )
+            return cached_data
 
         # Open-Meteo parameters for pressure and related weather data
         weather_params = {
@@ -70,8 +86,8 @@ class WeatherClient:
 
         try:
             self.logger.debug(
-                "api_request",
                 module="api.WeatherClient",
+                message="api_request",
                 extra={"url": f"{self.BASE_URL}/forecast", "params": weather_params}
             )
             response = self.session.get(
@@ -82,8 +98,8 @@ class WeatherClient:
             response.raise_for_status()
         except requests.exceptions.Timeout:
             self.logger.error(
-                "api_timeout",
                 module="api.WeatherClient",
+                message="api_timeout",
                 error_type="Timeout",
                 extra={"latitude": latitude, "longitude": longitude}
             )
@@ -92,8 +108,8 @@ class WeatherClient:
             )
         except requests.exceptions.RequestException as e:
             self.logger.error(
-                "api_request_error",
                 module="api.WeatherClient",
+                message="api_request_error",
                 error_type="RequestError",
                 exception=e,
                 extra={"latitude": latitude, "longitude": longitude}
@@ -106,8 +122,8 @@ class WeatherClient:
             data = response.json()
         except ValueError as e:
             self.logger.error(
-                "invalid_json",
                 module="api.WeatherClient",
+                message="invalid_json",
                 error_type="JSONError",
                 exception=e
             )
@@ -115,9 +131,12 @@ class WeatherClient:
 
         result = self._normalize_response(data)
 
+        # Store result in cache
+        set_cached_weather(latitude, longitude, start_date, end_date, result)
+
         self.logger.info(
-            "fetch_weather_complete",
             module="api.WeatherClient",
+            message="fetch_weather_complete",
             extra={
                 "data_points": len(result.get("hourly", {}).get("pressure_msl", [])),
                 "pressure_range": self._get_pressure_range(result)

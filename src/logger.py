@@ -12,6 +12,7 @@ from datetime import datetime
 from functools import wraps
 from typing import Dict, Any, Optional
 from dataclasses import dataclass, asdict
+from collections import defaultdict
 
 
 @dataclass
@@ -38,18 +39,28 @@ class LogEntry:
 class TelemetryLogger:
     """Logger for tracking errors and usage analytics."""
 
-    def __init__(self, log_dir: Optional[str] = None):
+    def __init__(self, log_dir: Optional[str] = None, log_level: str = "INFO"):
         """Initialize the telemetry logger.
 
         Args:
             log_dir: Directory to store log files. Defaults to 'logs/'.
+            log_level: Minimum log level (DEBUG, INFO, WARNING, ERROR, CRITICAL).
         """
         self.log_dir = log_dir or "logs"
         os.makedirs(self.log_dir, exist_ok=True)
 
         # Setup logging
         self.logger = logging.getLogger("atmos_symphony")
-        self.logger.setLevel(logging.DEBUG)
+
+        # Convert string log level to logging constant
+        level_map = {
+            "DEBUG": logging.DEBUG,
+            "INFO": logging.INFO,
+            "WARNING": logging.WARNING,
+            "ERROR": logging.ERROR,
+            "CRITICAL": logging.CRITICAL
+        }
+        self.logger.setLevel(level_map.get(log_level.upper(), logging.INFO))
 
         # Avoid duplicate handlers
         if not self.logger.handlers:
@@ -74,6 +85,7 @@ class TelemetryLogger:
 
         self.error_count = 0
         self.request_count = 0
+        self.error_patterns = defaultdict(int)  # Track common error patterns
 
     def log(
         self,
@@ -125,22 +137,22 @@ class TelemetryLogger:
         with open(error_log, 'a', encoding='utf-8') as f:
             f.write(entry.to_json() + '\n')
 
-    def debug(self, module: str, message: str, **kwargs):
+    def debug(self, message: str, module: str = "", **kwargs):
         """Log a debug message."""
         self.log('DEBUG', module, message, **kwargs)
 
-    def info(self, module: str, message: str, **kwargs):
+    def info(self, message: str, module: str = "", **kwargs):
         """Log an info message."""
         self.log('INFO', module, message, **kwargs)
 
-    def warning(self, module: str, message: str, **kwargs):
+    def warning(self, message: str, module: str = "", **kwargs):
         """Log a warning message."""
         self.log('WARNING', module, message, **kwargs)
 
     def error(
         self,
-        module: str,
         message: str,
+        module: str = "",
         error_type: Optional[str] = None,
         exception: Optional[Exception] = None,
         **kwargs
@@ -149,8 +161,8 @@ class TelemetryLogger:
         Log an error message.
 
         Args:
-            module: Source module name
             message: Error message
+            module: Source module name
             error_type: Type/category of error
             exception: The exception object (optional)
             **kwargs: Additional data
@@ -168,27 +180,51 @@ class TelemetryLogger:
         return {
             "total_requests": self.request_count,
             "total_errors": self.error_count,
-            "log_dir": self.log_dir
+            "log_dir": self.log_dir,
+            "error_patterns": dict(self.error_patterns)
         }
+
+    def track_error_pattern(self, pattern: str, count: int = 1):
+        """
+        Track a specific error pattern for analytics.
+
+        Args:
+            pattern: Description of the error pattern
+            count: Number of occurrences to add
+        """
+        self.error_patterns[pattern] += count
+
+    def get_error_patterns(self, limit: int = 10) -> Dict[str, int]:
+        """
+        Get the most common error patterns.
+
+        Args:
+            limit: Maximum number of patterns to return
+
+        Returns:
+            Dictionary of pattern names to occurrence counts
+        """
+        return dict(sorted(self.error_patterns.items(), key=lambda x: x[1], reverse=True)[:limit])
 
 
 # Global logger instance
 _logger: Optional[TelemetryLogger] = None
 
 
-def get_logger(log_dir: Optional[str] = None) -> TelemetryLogger:
+def get_logger(log_dir: Optional[str] = None, log_level: str = "INFO") -> TelemetryLogger:
     """
     Get or create the global logger instance.
 
     Args:
         log_dir: Directory for log files (only used for first call)
+        log_level: Minimum log level (only used for first call)
 
     Returns:
         TelemetryLogger instance
     """
     global _logger
     if _logger is None:
-        _logger = TelemetryLogger(log_dir)
+        _logger = TelemetryLogger(log_dir, log_level)
     return _logger
 
 
@@ -218,8 +254,8 @@ def log_endpoint(endpoint_name: str):
                     break
 
             logger.info(
-                "endpoint_called",
                 module="api",
+                message="endpoint_called",
                 endpoint=endpoint_name,
                 user_agent=user_agent
             )

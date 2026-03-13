@@ -553,8 +553,8 @@ def generate_midi_file(
         >>> print(f"Generated MIDI at: {output}")
     """
     _logger.info(
-        "midi_generation_start",
         module="sonify",
+        message="midi_generation_start",
         extra={
             "num_notes": len(sequence),
             "tempo": tempo,
@@ -633,8 +633,8 @@ def generate_midi_file(
     mid.save(output_path)
 
     _logger.info(
-        "midi_generation_complete",
         module="sonify",
+        message="midi_generation_complete",
         extra={
             "output_path": output_path,
             "num_notes": len(sequence),
