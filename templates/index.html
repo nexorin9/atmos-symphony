@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atmos Symphony - Weather to Music Converter</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEyIDNdMjIgMTIgLTIyIDEyIDE4Ij48L3BhdGg+PHBhdGggZD0iTTggMjF2MyI+PC9wYXRoPjxwYXRoIGQ9Ik0xNiAyMXYzIj48L3BhdGg+PHBhdGggZD0iTTQgMTJhMjAgMjAgMCAwIDEgNDAgMCAyMCAyMCAwIDEgMS00MCI+PC9wYXRoPjxwYXRoIGQ9Ik0xMiA3djE0Ij48L3BhdGg+PC9zdmc+">
+</head>
+<body>
+    <main class="container">
+        <header class="header">
+            <h1 class="title">Atmos Symphony</h1>
+            <p class="subtitle">Convert atmospheric pressure data into musical compositions</p>
+        </header>
+
+        <section class="form-section">
+            <form id="sonifyForm" class="form">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="latitude" class="form-label">
+                            Latitude
+                            <span class="required">*</span>
+                        </label>
+                        <input
+                            type="number"
+                            id="latitude"
+                            name="latitude"
+                            step="0.0001"
+                            placeholder="e.g., 40.7128"
+                            required
+                            min="-90"
+                            max="90"
+                            class="form-input"
+                        >
+                        <span class="error-message" data-field="latitude"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="longitude" class="form-label">
+                            Longitude
+                            <span class="required">*</span>
+                        </label>
+                        <input
+                            type="number"
+                            id="longitude"
+                            name="longitude"
+                            step="0.0001"
+                            placeholder="e.g., -74.0060"
+                            required
+                            min="-180"
+                            max="180"
+                            class="form-input"
+                        >
+                        <span class="error-message" data-field="longitude"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="startDate" class="form-label">
+                            Start Date
+                            <span class="required">*</span>
+                        </label>
+                        <input
+                            type="date"
+                            id="startDate"
+                            name="start_date"
+                            required
+                            class="form-input"
+                        >
+                        <span class="error-message" data-field="start_date"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="endDate" class="form-label">
+                            End Date
+                            <span class="required">*</span>
+                        </label>
+                        <input
+                            type="date"
+                            id="endDate"
+                            name="end_date"
+                            required
+                            class="form-input"
+                        >
+                        <span class="error-message" data-field="end_date"></span>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="scale" class="form-label">Musical Scale</label>
+                        <select id="scale" name="scale" class="form-select">
+                            <option value="pentatonic">Pentatonic (C major)</option>
+                            <option value="major">Major Scale</option>
+                            <option value="minor">Minor Scale</option>
+                            <option value="dorian">Dorian Mode</option>
+                            <option value="phrygian">Phrygian Mode</option>
+                            <option value="lydian">Lydian Mode</option>
+                            <option value="mixolydian">Mixolydian Mode</option>
+                            <option value="locrian">Locrian Mode</option>
+                            <option value="chromatic">Chromatic</option>
+                            <option value="whole_tone">Whole Tone</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="baseOctave" class="form-label">Base Octave</label>
+                        <select id="baseOctave" name="base_octave" class="form-select">
+                            <option value="2"> oct: 2</option>
+                            <option value="3">Oct: 3</option>
+                            <option value="4" selected>Oct: 4</option>
+                            <option value="5">Oct: 5</option>
+                            <option value="6">Oct: 6</option>
+                            <option value="7">Oct: 7</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="tempo" class="form-label">Tempo (BPM)</label>
+                        <select id="tempo" name="tempo" class="form-select">
+                            <option value="40">40 BPM (Slow)</option>
+                            <option value="50">50 BPM</option>
+                            <option value="60" selected>60 BPM (Moderate)</option>
+                            <option value="70">70 BPM</option>
+                            <option value="80">80 BPM</option>
+                            <option value="100">100 BPM (Fast)</option>
+                            <option value="120">120 BPM (Quick)</option>
+                            <option value="140">140 BPM (Presto)</option>
+                            <option value="160">160 BPM (Very Fast)</option>
+                            <option value="200">200 BPM (Extreme)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" id="submitBtn" class="btn btn-primary">
+                        <svg class="btn-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a20 20 0 0 1 20-9M22 12.5a20 20 0 0 1-20 9"/>
+                        </svg>
+                        Generate Symphony
+                    </button>
+
+                    <button type="button" id="sampleBtn" class="btn btn-secondary">
+                        <svg class="btn-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                            <polyline points="14 2 14 8 20 8"/>
+                            <line x1="16" y1="13" x2="8" y2="13"/>
+                            <line x1="16" y1="17" x2="8" y2="17"/>
+                            <polyline points="10 9 9 9 8 9"/>
+                        </svg>
+                        Try Sample Data
+                    </button>
+                </div>
+
+                <div id="statusMessage" class="status-message"></div>
+            </form>
+
+            <!-- Weather Visualization Section -->
+            <section id="visualizationSection" class="chart-section" style="display: none;">
+                <h2 class="chart-title">Weather Visualization</h2>
+                <div class="chart-container">
+                    <canvas id="weatherChart" class="weather-chart"></canvas>
+                </div>
+                <div class="chart-info">
+                    <p class="chart-hint">
+                        Pressure (blue) and temperature (red) over time
+                    </p>
+                </div>
+                <div class="chart-controls">
+                    <button id="playBtn" class="btn btn-outline" disabled>
+                        <svg class="btn-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="5 3 19 12 5 21 5 3"/>
+                        </svg>
+                        Play with Chart
+                    </button>
+                    <span id="currentTime" class="chart-time">00:00</span>
+                    <span id="chartDuration" class="chart-duration">--:--</span>
+                </div>
+            </section>
+        </section>
+
+        <section id="resultSection" class="result-section" style="display: none;">
+            <div class="result-card">
+                <h2 class="result-title">Your Symphony is Ready!</h2>
+                <div class="result-info">
+                    <p class="result-summary" id="resultSummary"></p>
+                </div>
+                <div class="result-actions">
+                    <a id="downloadLink" class="btn btn-success" href="#" download>
+                        <svg class="btn-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                            <polyline points="7 10 12 15 17 10"/>
+                            <line x1="12" y1="15" x2="12" y2="3"/>
+                        </svg>
+                        Download MIDI File
+                    </a>
+                </div>
+                <button id="newBtn" class="btn btn outline">
+                    Create Another Symphony
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p class="footer-text">
+            Based on Open-Meteo API data | generated MIDI using Python & Mido
+        </p>
+    </footer>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>
